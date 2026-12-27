@@ -43,25 +43,61 @@ if(game.elapsed-game.lastAI>rand(.65,1.15)){game.lastAI=game.elapsed;const dist=
 if(p.vy!==0||p.y>0){p.vy-=850*dt;p.y+=p.vy*dt;if(p.y<0){p.y=0;p.vy=0}}
 p.x=Math.max(35,Math.min(w-35,p.x));e.x=Math.max(35,Math.min(w-35,e.x));
 $('#playerHealth').style.width=`${p.hp}%`;$('#enemyHealth').style.width=`${e.hp}%`;$('#playerMeter').style.width=`${p.meter}%`;$('#enemyMeter').style.width=`${e.meter}%`;$('#fightTimer').textContent=String(Math.ceil(game.timer)).padStart(2,'0');drawArena(w,h,floor);if(game.timer<=0||p.hp<=0||e.hp<=0)endFight(e.hp<=0||p.hp>e.hp);raf=requestAnimationFrame(loopFight)}
-function drawArena(w,h,floor){const t=game.elapsed;let grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#262531');grad.addColorStop(.64,'#262129');grad.addColorStop(1,'#111217');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);ctx.fillStyle='#bd654e';ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(w*.76,h*.21,Math.min(48,h*.14),0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
-// distant city silhouettes
-for(let i=0;i<13;i++){const bw=w/10;const x=(i*bw*.82-(t*7%bw));const bh=55+((i*37)%95);ctx.fillStyle=i%2?'#17181e':'#1c1b22';ctx.fillRect(x,floor-bh,bw*.82,bh);ctx.fillStyle='#da715144';for(let yy=floor-bh+12;yy<floor-15;yy+=19)for(let xx=x+8;xx<x+bw*.75;xx+=14)if((xx+yy+i)%3!==0)ctx.fillRect(xx,yy,3,5)}
-// floor plane and marks
-ctx.fillStyle='#17171c';ctx.fillRect(0,floor,w,h-floor);ctx.strokeStyle='#4b3838';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,floor);ctx.lineTo(w,floor);ctx.stroke();ctx.strokeStyle='#2c2529';for(let i=0;i<12;i++){let x=i*w/11;ctx.beginPath();ctx.moveTo(w/2,floor);ctx.lineTo(x,h);ctx.stroke()}ctx.globalAlpha=.13;ctx.fillStyle='#f46a52';ctx.fillRect(0,floor-2,w,2);ctx.globalAlpha=1;
-drawFighter(game.player,selected,w,h,floor,true);drawFighter(game.enemy,game.enemyFighter,w,h,floor,false)}
-function drawFighter(f,fighter,w,h,floor,isPlayer){const sc=Math.max(.78,Math.min(1.25,h/360));const x=f.x,base=floor-f.y;const attack=f.attack>0;ctx.save();ctx.translate(x,base);ctx.scale(f.face*sc,sc);const accent=fighter.color||fighter.glow||'#e75b4b';ctx.shadowColor=accent;ctx.shadowBlur=attack?19:8;ctx.globalAlpha=f.hitFlash>0?.48:1;
-// dramatic back trail / cape
-if(fighter.id==='raven'||fighter.id==='robin'||fighter.id==='witch'){ctx.fillStyle=fighter.suit;ctx.beginPath();ctx.moveTo(-13,-106);ctx.lineTo(-45,-65);ctx.lineTo(-36,0);ctx.lineTo(3,-9);ctx.lineTo(20,-85);ctx.closePath();ctx.fill()}
-// legs
-ctx.shadowBlur=0;ctx.fillStyle='#19191d';ctx.beginPath();ctx.moveTo(-14,-49);ctx.lineTo(0,-48);ctx.lineTo(-7,-6);ctx.lineTo(-20,0);ctx.lineTo(-22,-5);ctx.fill();ctx.beginPath();ctx.moveTo(2,-49);ctx.lineTo(18,-52);ctx.lineTo(27,-5);ctx.lineTo(14,0);ctx.lineTo(4,-5);ctx.fill();
-// torso
-ctx.fillStyle=f.hitFlash>0?'#fff':fighter.suit;ctx.beginPath();ctx.moveTo(-19,-104);ctx.lineTo(12,-110);ctx.lineTo(25,-53);ctx.lineTo(10,-43);ctx.lineTo(-18,-50);ctx.lineTo(-25,-85);ctx.closePath();ctx.fill();ctx.fillStyle=accent;ctx.globalAlpha=.85;ctx.fillRect(-10,-94,20,5);ctx.globalAlpha=1;
-// arms
-ctx.strokeStyle=fighter.suit;ctx.lineWidth=12;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-17,-98);ctx.lineTo(attack?43: -29,-(attack?86:57));ctx.stroke();ctx.beginPath();ctx.moveTo(17,-98);ctx.lineTo(attack?-30:30,-58);ctx.stroke();ctx.fillStyle='#c1a291';ctx.beginPath();ctx.arc(attack?43:-29,-(attack?86:57),6,0,7);ctx.fill();
-// head and mask details
-ctx.fillStyle=fighter.face;ctx.beginPath();ctx.ellipse(0,-119,15,18,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=accent;ctx.globalAlpha=.8;ctx.fillRect(-12,-123,24,4);ctx.globalAlpha=1;if(['ghostface','jason','slasher'].includes(fighter.id)){ctx.fillStyle='#e2e0d6';ctx.beginPath();ctx.moveTo(-13,-134);ctx.lineTo(13,-132);ctx.lineTo(15,-110);ctx.lineTo(0,-101);ctx.lineTo(-15,-111);ctx.closePath();ctx.fill();ctx.fillStyle='#17181d';ctx.beginPath();ctx.ellipse(-5,-120,3,5,0,0,7);ctx.ellipse(5,-120,3,5,0,0,7);ctx.fill();ctx.beginPath();ctx.moveTo(-3,-111);ctx.lineTo(3,-111);ctx.lineTo(0,-103);ctx.fill()}else{ctx.fillStyle= fighter.id==='robin'?'#db3932':fighter.id==='freddy'?'#42301e':fighter.id==='starfire'?'#f27741':'#17151c';ctx.beginPath();ctx.moveTo(-16,-130);ctx.lineTo(-7,-143);ctx.lineTo(0,-132);ctx.lineTo(11,-142);ctx.lineTo(17,-127);ctx.closePath();ctx.fill()}
-if(fighter.id==='jason'||fighter.id==='ghostface'||fighter.id==='slasher'){ctx.strokeStyle='#d9dcde';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(22,-55);ctx.lineTo(attack?53:27,-110);ctx.stroke();ctx.strokeStyle='#6b5142';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(18,-62);ctx.lineTo(28,-52);ctx.stroke()}
-if(f.block){ctx.strokeStyle='#8fd5e2';ctx.lineWidth=3;ctx.shadowBlur=18;ctx.beginPath();ctx.arc(0,-74,43,-.9,.9);ctx.stroke()}if(attack){ctx.strokeStyle=accent;ctx.lineWidth=5;ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(0,-77,52,-.65,.65);ctx.stroke()}ctx.restore();ctx.globalAlpha=1}
+function drawArena(w,h,floor){
+ const t=game.elapsed;
+ // Cinematic night skyline with a warm, hazy moon.
+ const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#111724');sky.addColorStop(.48,'#302431');sky.addColorStop(1,'#15151b');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ const glow=ctx.createRadialGradient(w*.76,h*.2,2,w*.76,h*.2,Math.min(w,h)*.25);glow.addColorStop(0,'rgba(242,151,111,.34)');glow.addColorStop(1,'rgba(242,151,111,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+ ctx.fillStyle='#d58e70';ctx.globalAlpha=.76;ctx.beginPath();ctx.arc(w*.76,h*.2,Math.min(27,h*.085),0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ // Layered rooftops create depth behind the fighters.
+ for(let layer=0;layer<2;layer++){
+  const base=floor-(layer?24:0),unit=w/11,offset=(t*(layer?4:8))%unit;
+  for(let i=-1;i<13;i++){
+   const x=i*unit-offset,bh=(layer?38:60)+((i*37+220)%75),bw=unit*(layer?.72:.82);
+   ctx.fillStyle=layer?'#171922':'#1d1b23';ctx.fillRect(x,base-bh,bw,bh);
+   ctx.fillStyle=layer?'rgba(126,162,177,.18)':'rgba(226,137,103,.27)';
+   for(let yy=base-bh+12;yy<base-8;yy+=17)for(let xx=x+8;xx<x+bw-4;xx+=13)if((Math.floor(xx+yy+i*5)%4)!==0)ctx.fillRect(xx,yy,3,5);
+  }
+ }
+ // Light rain adds atmosphere without obscuring the action.
+ ctx.save();ctx.globalAlpha=.13;ctx.strokeStyle='#c7d4dc';ctx.lineWidth=1;
+ for(let i=0;i<38;i++){const x=(i*73+t*38)%w,y=(i*41+t*145)%Math.max(1,floor);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-7,y+16);ctx.stroke()}ctx.restore();
+ // Wet stone floor, converging seams, and subtle colored reflections.
+ const floorGrad=ctx.createLinearGradient(0,floor,0,h);floorGrad.addColorStop(0,'#29262b');floorGrad.addColorStop(.38,'#19191e');floorGrad.addColorStop(1,'#090a0e');ctx.fillStyle=floorGrad;ctx.fillRect(0,floor,w,h-floor);
+ ctx.strokeStyle='rgba(179,133,126,.24)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,floor);ctx.lineTo(w,floor);ctx.stroke();
+ for(let i=0;i<=12;i++){const x=i*w/12;ctx.strokeStyle=i===6?'rgba(204,149,133,.22)':'rgba(185,172,175,.11)';ctx.beginPath();ctx.moveTo(w*.5,floor);ctx.lineTo(x,h);ctx.stroke()}
+ for(let i=1;i<=6;i++){const y=floor+(h-floor)*(i*i/36);ctx.strokeStyle=`rgba(190,171,173,${.04+i*.008})`;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+ const reflection=ctx.createLinearGradient(0,floor,0,floor+24);reflection.addColorStop(0,'rgba(221,112,83,.18)');reflection.addColorStop(1,'rgba(221,112,83,0)');ctx.fillStyle=reflection;ctx.fillRect(0,floor,w,24);
+ // Render in world order so nearby characters naturally overlap.
+ const fighters=[{f:game.player,c:selected},{f:game.enemy,c:game.enemyFighter}].sort((a,b)=>a.f.x-b.f.x);
+ fighters.forEach(q=>drawFighter(q.f,q.c,w,h,floor));
+}
+function drawFighter(f,fighter,w,h,floor){
+ const depth=.96+(f.x/Math.max(1,w))*.08,sc=Math.max(.78,Math.min(1.25,h/360))*depth;
+ const base=floor-f.y,attack=f.attack>0,accent=fighter.color||fighter.glow||'#e75b4b';
+ ctx.save();ctx.translate(f.x,base);ctx.scale(f.face*sc,sc);
+ // Soft contact shadow and floor bounce light anchor the fighter in the scene.
+ ctx.save();ctx.scale(1,.24);const shadow=ctx.createRadialGradient(0,0,3,0,0,43);shadow.addColorStop(0,'rgba(0,0,0,.8)');shadow.addColorStop(.7,'rgba(0,0,0,.42)');shadow.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=shadow;ctx.beginPath();ctx.ellipse(0,0,43,43,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.shadowColor=accent;ctx.shadowBlur=attack?18:7;ctx.globalAlpha=f.hitFlash>0?.58:1;
+ // Coat/cape silhouette, behind the body.
+ if(['raven','robin','witch','slasher'].includes(fighter.id)){ctx.fillStyle=fighter.suit;ctx.beginPath();ctx.moveTo(-18,-105);ctx.quadraticCurveTo(-43,-76,-36,-8);ctx.lineTo(-11,-2);ctx.quadraticCurveTo(-5,-45,9,-101);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(255,255,255,.1)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-20,-95);ctx.lineTo(-32,-27);ctx.stroke()}
+ // Boots and shaped legs.
+ ctx.shadowBlur=0;ctx.lineCap='round';ctx.strokeStyle='#111218';ctx.lineWidth=16;ctx.beginPath();ctx.moveTo(-10,-50);ctx.lineTo(-15,-8);ctx.stroke();ctx.beginPath();ctx.moveTo(12,-50);ctx.lineTo(19,-8);ctx.stroke();
+ ctx.strokeStyle=fighter.suit;ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-10,-54);ctx.lineTo(-13,-25);ctx.stroke();ctx.beginPath();ctx.moveTo(12,-54);ctx.lineTo(17,-25);ctx.stroke();ctx.fillStyle='#0c0d11';ctx.beginPath();ctx.ellipse(-18,-3,12,5,-.12,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(22,-3,12,5,.12,0,Math.PI*2);ctx.fill();
+ // Tapered torso with colored armor panels and rim highlights.
+ const torso=ctx.createLinearGradient(-26,-105,24,-48);torso.addColorStop(0,'#111218');torso.addColorStop(.28,fighter.suit);torso.addColorStop(.68,accent);torso.addColorStop(1,fighter.suit);ctx.fillStyle=f.hitFlash>0?'#fff':torso;ctx.beginPath();ctx.moveTo(-22,-103);ctx.quadraticCurveTo(-4,-113,17,-105);ctx.lineTo(24,-64);ctx.quadraticCurveTo(16,-47,-11,-49);ctx.lineTo(-24,-68);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(255,255,255,.17)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-5,-101);ctx.quadraticCurveTo(2,-82,-7,-53);ctx.stroke();ctx.fillStyle=accent;ctx.globalAlpha=.8;ctx.fillRect(-10,-94,19,5);ctx.fillStyle='rgba(255,255,255,.4)';ctx.fillRect(-7,-84,13,2);ctx.globalAlpha=1;
+ // Arms, shoulder pads, and gloves move with attacks.
+ ctx.strokeStyle=fighter.suit;ctx.lineWidth=15;ctx.beginPath();ctx.moveTo(-19,-96);ctx.lineTo(attack?42:-29,-(attack?82:58));ctx.stroke();ctx.beginPath();ctx.moveTo(17,-96);ctx.lineTo(attack?-30:31,-59);ctx.stroke();ctx.fillStyle=accent;ctx.beginPath();ctx.arc(-19,-96,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#17181d';ctx.beginPath();ctx.arc(attack?42:-29,-(attack?82:58),7,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(attack?-30:31,-59,7,0,Math.PI*2);ctx.fill();
+ // Neck, sculpted head, and character-specific mask/hood details.
+ ctx.fillStyle=fighter.face;ctx.fillRect(-7,-111,14,10);ctx.beginPath();ctx.ellipse(1,-125,14,18,-.08,0,Math.PI*2);ctx.fill();ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(7,-124,7,14,-.08,0,Math.PI*2);ctx.fill();
+ if(['ghostface','jason','slasher'].includes(fighter.id)){ctx.fillStyle='#dadbd6';ctx.beginPath();ctx.moveTo(-14,-138);ctx.quadraticCurveTo(1,-146,15,-136);ctx.lineTo(15,-113);ctx.quadraticCurveTo(2,-104,-14,-114);ctx.closePath();ctx.fill();ctx.fillStyle='#17181d';ctx.beginPath();ctx.ellipse(-5,-123,3.2,5,0,0,Math.PI*2);ctx.ellipse(6,-123,3.2,5,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(-4,-113);ctx.quadraticCurveTo(1,-105,5,-113);ctx.closePath();ctx.fill()}else{ctx.fillStyle=fighter.id==='robin'?'#c52e28':fighter.id==='freddy'?'#38251e':fighter.id==='starfire'?'#e56a38':'#191720';ctx.beginPath();ctx.moveTo(-15,-137);ctx.quadraticCurveTo(-4,-148,12,-138);ctx.lineTo(16,-126);ctx.quadraticCurveTo(4,-133,-12,-128);ctx.closePath();ctx.fill()}
+ ctx.fillStyle=accent;ctx.globalAlpha=.8;ctx.fillRect(-10,-129,20,3);ctx.globalAlpha=1;
+ // Signature blade for horror fighters, with metallic edge and grip.
+ if(['jason','ghostface','slasher'].includes(fighter.id)){ctx.strokeStyle='#d3d5d4';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(25,-58);ctx.lineTo(attack?54:31,-113);ctx.stroke();ctx.strokeStyle='#6a5545';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(19,-67);ctx.lineTo(29,-57);ctx.stroke()}
+ if(f.block){ctx.strokeStyle='#9fe4ec';ctx.lineWidth=3;ctx.shadowColor='#8fd5e2';ctx.shadowBlur=22;ctx.beginPath();ctx.arc(2,-75,45,-1.05,.95);ctx.stroke()}
+ if(attack){ctx.strokeStyle=accent;ctx.lineWidth=5;ctx.globalAlpha=.68;ctx.beginPath();ctx.arc(0,-77,57,-.72,.72);ctx.stroke()}
+ ctx.restore();ctx.globalAlpha=1;
+}
 function doAttack(f,kind){if(f.attack>0)return;f.attack=kind==='special'?.48:.29;f.attackKind=kind;}
 let actionLock=0;function playerAction(kind){if(!game||game.ended||game.player.hp<=0)return;const p=game.player,e=game.enemy;const dist=Math.abs(p.x-e.x);if(kind==='left'){p.x-=32;return}if(kind==='right'){p.x+=32;return}if(kind==='jump'){if(p.y===0)p.vy=390;return}if(kind==='block'){p.block=true;setTimeout(()=>{if(game)p.block=false},500);$('#combatLog').textContent='BLOCK';return}if(kind==='light'){if(p.attack>0)return;doAttack(p,'light');if(dist<125){hitCheck(p,e,1);$('#combatLog').textContent=`${selected.name} — QUICK STRIKE`};return}if(kind==='special'){if(p.meter<35){$('#combatLog').textContent='BUILD METER WITH STRIKES';showToast('Special needs 35% meter');return}if(p.attack>0)return;p.meter-=35;doAttack(p,'special');if(dist<205){hitCheck(p,e,1.65);$('#combatLog').textContent=`${selected.name} — ${selected.id==='raven'?'AZARATH MItrion ZINTHOS!':'SPECIAL ATTACK!'}`};return}}
 function hitCheck(attacker,target,mult=1){if(target.block){$('#combatLog').textContent='BLOCKED!';return}const damage=(attacker===game.player?rand(8,13):rand(7,11))*mult;target.hp=Math.max(0,target.hp-damage);attacker.meter=Math.min(100,attacker.meter+18);target.hitFlash=.14;const gap=target.x-attacker.x;target.x+=Math.sign(gap||1)*28;}
